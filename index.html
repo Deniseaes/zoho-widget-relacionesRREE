@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 8px; border-bottom: 2px solid #ddd; color: #555; font-weight: 600; }
+    td { padding: 8px; border-bottom: 1px solid #f0f0f0; }
+    .loading { color: #999; font-size: 13px; }
+    .vacio { color: #999; font-size: 13px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div id="contenido"><p class="loading">Cargando relaciones...</p></div>
+
+  <script src="https://js.zohostatic.com/creator/widgets/version/2.0/widgetsdk.min.js"></script>
+  <script>
+    ZOHO.CREATOR.init().then(function() {
+      var config = ZOHO.CREATOR.UTIL.getQueryParams();
+      var org_id = config.org_id;
+
+      ZOHO.CREATOR.API.executeFunction({
+        appName: "relaciones-estrategicas",
+        functionName: "pruebaRelationship_OrgOrg",
+        params: { org_id: org_id }
+      }).then(function(response) {
+        var contenido = document.getElementById("contenido");
+        var datos = response.result;
+
+        if (!datos || datos.length === 0) {
+          contenido.innerHTML = "<p class='vacio'>Sin organizaciones relacionadas.</p>";
+          return;
+        }
+
+        var html = "<table><thead><tr><th>Organización</th><th>Tipo de relación</th></tr></thead><tbody>";
+        for (var i = 0; i < datos.length; i++) {
+          var org = datos[i];
+          html += "<tr><td>" + org.org_relacionada_nombre + "</td><td>" + (org.tipo || "—") + "</td></tr>";
+        }
+        html += "</tbody></table>";
+        contenido.innerHTML = html;
+      });
+    });
+  </script>
+</body>
+</html>
